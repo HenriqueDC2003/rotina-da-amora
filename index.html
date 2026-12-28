@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rotina da Amora</title>
+<style>
+:root{--ink:#4b2a5e;--soft:#76588a;--berry:#a02c74;--pink:#ffd3e4;--lilac:#e6d8fb;--cream:#fffaf6;--mint:#2f7d63}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:"Nunito","Quicksand","Varela Round","Trebuchet MS",sans-serif;color:var(--ink);
+ background:radial-gradient(circle at 14px 14px,#ffffff88 4px,transparent 5px) 0 0/44px 44px,linear-gradient(160deg,#ffdcea,#e3d5fb);background-attachment:fixed}
+button,input{font:inherit;color:inherit}
+button{border:0;cursor:pointer;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--berry);outline-offset:2px}
+.app{min-height:100%;max-width:1080px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(240px,330px) 1fr;gap:20px;align-items:start;align-content:start}
+.friend{position:sticky;top:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.friend svg{width:min(100%,38vh,250px);height:auto;overflow:visible}
+.bubble{background:#fff;border-radius:22px;padding:12px 18px;font-weight:700;line-height:1.35;box-shadow:0 5px 0 #d9c4ef}
+.bar{width:100%;height:20px;background:#fff;border-radius:20px;padding:4px}
+.bar i{display:block;height:100%;width:0;min-width:0;border-radius:20px;background:linear-gradient(90deg,#e27bb0,var(--berry));transition:width .5s}
+#count{font-weight:800;color:var(--soft)}
+h1{font-size:1.7rem;line-height:1.15}
+.sub{color:var(--soft);font-weight:700;margin:2px 0 14px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
+.day{background:#ffffffb0;border-radius:18px;padding:8px 0;font-weight:800;font-size:.85rem;color:var(--soft);transition:transform .2s;min-width:0}
+.day b{display:block;font-size:1.15rem;color:var(--ink)}
+.day.today{box-shadow:inset 0 0 0 3px #e79ac2}
+.day[aria-pressed=true]{background:var(--berry);color:#fff;transform:translateY(-3px)}
+.day[aria-pressed=true] b{color:#fff}
+#list{list-style:none;padding:0;display:grid;gap:10px;padding-bottom:96px}
+.item{background:var(--cream);border-radius:22px;display:flex;align-items:center;gap:10px;padding:8px;box-shadow:0 4px 0 #dcc8f1;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.open{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left;padding:4px;border-radius:16px}
+.ico{flex:none;width:48px;height:48px;border-radius:16px;background:var(--pink);display:grid;place-items:center;font-size:1.5rem}
+.txt{min-width:0;font-weight:800;font-size:1.08rem;overflow-wrap:anywhere}
+.txt small{display:block;color:var(--soft);font-size:.88rem}
+.check{flex:none;width:52px;height:52px;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 4px #cdb2e8;font-size:1.5rem;font-weight:900;color:transparent;transition:.2s}
+.done .check{background:var(--mint);box-shadow:none;color:#fff;transform:scale(1.06)}
+.done{background:#eef9f1}.done .title{text-decoration:line-through;text-decoration-thickness:2px}
+.empty{background:#ffffffa8;border-radius:26px;padding:22px;text-align:center;font-weight:700}
+.ideas{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+.ideas button{background:#fff;border-radius:20px;padding:12px 16px;font-weight:800;box-shadow:0 4px 0 #dcc8f1}
+.add{position:fixed;right:max(20px,calc(50vw - 520px));bottom:20px;background:var(--berry);color:#fff;font-size:1.15rem;font-weight:800;padding:16px 28px;border-radius:40px;box-shadow:0 6px 0 #6f1a50,0 14px 28px #6f1a5055}
+.add:active,.save:active{transform:translateY(4px);box-shadow:0 2px 0 #6f1a50}
+dialog{border:0;padding:22px;margin:auto;width:min(94vw,470px);max-height:94vh;overflow:auto;border-radius:30px;background:var(--cream);color:var(--ink)}
+dialog::backdrop{background:#4b2a5e88}
+dialog h2{margin-bottom:12px}
+label,.lab{display:block;font-weight:800;margin:12px 0 6px}
+input{width:100%;padding:13px 16px;border-radius:18px;border:3px solid var(--lilac);background:#fff;font-weight:700}
+.err{color:#b3123f;font-weight:800;min-height:1.3em;margin-top:4px}
+.pick{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.pick.w{grid-template-columns:repeat(7,minmax(0,1fr))}
+.pick button{padding:0;background:#fff;border-radius:14px;min-height:44px;font-size:1.25rem;box-shadow:inset 0 0 0 2px var(--lilac)}
+.pick.w button{font-size:.85rem;font-weight:800}
+.pick button[aria-pressed=true]{background:var(--pink);box-shadow:inset 0 0 0 3px var(--berry)}
+.row{display:flex;gap:10px;margin-top:18px}
+.row button{padding:14px 18px;border-radius:30px;font-weight:800;background:var(--lilac)}
+.row .save{flex:1;background:var(--berry);color:#fff;box-shadow:0 5px 0 #6f1a50}
+.row .del{background:#ffe0e4;color:#a31238}
+[hidden]{display:none!important}
+#toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:30px;padding:8px 10px 8px 20px;font-weight:700;display:flex;align-items:center;gap:10px;white-space:nowrap}
+#toast button{background:#fff;color:var(--ink);border-radius:20px;padding:8px 14px;font-weight:800}
+#cat{animation:breathe 3s ease-in-out infinite;transform-origin:120px 240px}
+#paw{animation:wave 2.4s ease-in-out infinite;transform-origin:172px 178px}
+#eyes{animation:blink 4.5s infinite;transform-origin:120px 112px}
+.party #cat{animation:hop .5s ease-in-out 4}
+@keyframes breathe{50%{transform:scale(1.015,.985)}}
+@keyframes wave{50%{transform:rotate(-14deg)}}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes hop{50%{transform:translateY(-20px)}}
+@media(max-width:700px){
+ .app{grid-template-columns:1fr;padding:14px;gap:14px}
+ .friend{position:static;display:grid;grid-template-columns:104px 1fr;gap:8px 12px}
+ .friend svg{width:104px;grid-row:1/4}.bubble{padding:10px 14px;font-size:.95rem}
+ .friend>*{min-width:0}h1{font-size:1.45rem}.days{gap:4px}.day{font-size:.74rem}
+ .add{left:14px;right:14px;bottom:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+ <section class="friend" id="friend" aria-label="Amora, a gatinha">
+  <svg viewBox="0 0 240 250" role="img" aria-label="Amora, uma gatinha lilás com uma amora na cabeça">
+   <ellipse cx="120" cy="242" rx="74" ry="8" fill="#4b2a5e" opacity=".16"/>
+   <g id="cat">
+    <path d="M70 215C18 222 12 172 38 160c16-7 26 10 14 19-9 9 4 22 24 14" fill="#a884d6"/>
+    <path d="M78 150q42-22 84 0 22 52 10 84-52 14-104 0-12-32 10-84" fill="#b898e2"/>
+    <ellipse cx="120" cy="205" rx="31" ry="31" fill="#fff1e4"/>
+    <ellipse cx="92" cy="236" rx="20" ry="10" fill="#a884d6"/><ellipse cx="148" cy="236" rx="20" ry="10" fill="#a884d6"/>
+    <path d="M80 170q-20 18-8 34" stroke="#a884d6" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path id="paw" d="M164 174q26-6 34-32" stroke="#a884d6" stroke-width="18" stroke-linecap="round" fill="none"/>
+    <path d="M58 82 62 22q3-9 11-3l37 30M182 82l-4-60q-3-9-11-3l-37 30" fill="#b898e2"/>
+    <path d="M69 62l3-28 22 19M171 62l-3-28-22 19" fill="#ffc0d8"/>
+    <path d="M120 42c44 0 74 26 74 63 0 36-30 60-74 60s-74-24-74-60c0-37 30-63 74-63" fill="#b898e2"/>
+    <path d="M58 88l20 6M54 104l19 1M182 88l-20 6M186 104l-19 1" stroke="#8d66c2" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="120" cy="134" rx="36" ry="25" fill="#fff1e4"/>
+    <g id="eyes"><circle cx="92" cy="110" r="13" fill="#3a1f4c"/><circle cx="148" cy="110" r="13" fill="#3a1f4c"/><circle cx="96" cy="105" r="5" fill="#fff"/><circle cx="152" cy="105" r="5" fill="#fff"/></g>
+    <ellipse cx="72" cy="133" rx="11" ry="7" fill="#ff9fc4"/><ellipse cx="168" cy="133" rx="11" ry="7" fill="#ff9fc4"/>
+    <path d="M114 122h12l-6 7z" fill="#a02c74" stroke="#a02c74" stroke-width="3" stroke-linejoin="round"/>
+    <path id="mouth" d="M106 135q7 9 14 0 7 9 14 0" fill="none" stroke="#3a1f4c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <g fill="#74205f"><circle cx="111" cy="38" r="9"/><circle cx="129" cy="38" r="9"/><circle cx="120" cy="48" r="9"/><circle cx="120" cy="31" r="9"/></g>
+    <g fill="#c05a9f"><circle cx="108" cy="35" r="3"/><circle cx="126" cy="35" r="3"/><circle cx="117" cy="45" r="3"/></g>
+    <path d="M120 25q-20-1-22-15 18-2 22 15 4-17 22-15-2 14-22 15" fill="#4fa883"/>
+   </g>
+  </svg>
+  <p class="bubble" id="say" aria-live="polite"></p>
+  <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+  <p id="count"></p>
+ </section>
+ <section>
+  <h1 id="title"></h1><p class="sub" id="date"></p>
+  <div class="days" id="days" role="group" aria-label="Dias da semana"></div>
+  <ul id="list"></ul>
+ </section>
+</main>
+<button class="add" id="add">+ Nova tarefa</button>
+<div id="toast" role="status" hidden><span>Tarefa apagada</span><button id="undo">Desfazer</button></div>
+
+<dialog id="dlg" aria-labelledby="dt">
+ <h2 id="dt"></h2>
+ <label for="name">O que você vai fazer?</label>
+ <input id="name" maxlength="60" autocomplete="off" placeholder="Ex.: passear no parque" aria-describedby="err">
+ <p class="err" id="err" role="alert"></p>
+ <label for="time">Horário (se quiser)</label>
+ <input id="time" type="time">
+ <p class="lab">Desenho</p><div class="pick" id="icons" role="group" aria-label="Desenho"></div>
+ <p class="lab">Em quais dias?</p><div class="pick w" id="wdays" role="group" aria-label="Dias em que repete"></div>
+ <p class="err" id="err2" role="alert"></p>
+ <div class="row"><button class="del" id="del">Apagar</button><button id="cancel">Voltar</button><button class="save" id="save">Salvar</button></div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const SHORT=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'], LONG=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const NAMES={'🌷':'Flor','☕':'Café','🍽️':'Refeição','💧':'Água','📚':'Estudo','💼':'Trabalho','🏃':'Exercício','🛁':'Banho','🧴':'Cuidados','🧹':'Casa','🛒':'Compras','💊':'Remédio','🐾':'Bichinho','🎵':'Música','💜':'Carinho','🌙':'Dormir'};
+const IDEAS=[['☕','Tomar café','08:00'],['💧','Beber água','10:00'],['📚','Estudar um pouco','15:00'],['🌙','Dormir cedo','22:30']];
+const KEY='rotina-amora';
+let tasks=[],sel=new Date(),edit=null,form={},gone=null,timer;
+try{tasks=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(tasks))}catch(e){}};
+const iso=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const forDay=d=>tasks.filter(t=>t.days.includes(d.getDay())).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99'));
+function el(tag,props,...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+let ac;
+function ding(notes){try{ac=ac||new (window.AudioContext||webkitAudioContext)();ac.resume();notes.forEach((f,i)=>{
+ const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.1;o.frequency.value=f;o.type='triangle';
+ g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.26)})}catch(e){}}
+
+function render(){
+ const now=new Date(),key=iso(sel),items=forDay(sel),n=items.filter(t=>t.done[key]).length;
+ $('title').textContent=key===iso(now)?'Rotina de hoje':'Rotina de '+LONG[sel.getDay()].toLowerCase();
+ $('date').textContent=LONG[sel.getDay()]+', '+sel.toLocaleDateString('pt-BR',{day:'numeric',month:'long'});
+ $('days').replaceChildren(...[1,2,3,4,5,6,7].map(i=>{
+  const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-(now.getDay()||7)+i);
+  const b=el('button',{className:'day'+(iso(d)===iso(now)?' today':''),onclick(){sel=d;render()}},SHORT[d.getDay()],el('b',{textContent:d.getDate()}));
+  b.setAttribute('aria-pressed',iso(d)===key);b.setAttribute('aria-label',LONG[d.getDay()]+', dia '+d.getDate());return b}));
+ $('list').replaceChildren(...items.map(t=>{
+  const c=el('button',{className:'check',textContent:'✓',onclick(){
+   if(t.done[key])delete t.done[key];else t.done[key]=true;save();render();
+   const all=items.every(x=>x.done[key]);
+   if(t.done[key])ding(all?[523,659,784,1047]:[660,880]);
+   if(t.done[key]&&all){$('friend').classList.remove('party');void $('friend').offsetWidth;$('friend').classList.add('party')}
+   [...document.querySelectorAll('.check')][items.indexOf(t)].focus()}});
+  c.setAttribute('aria-pressed',!!t.done[key]);c.setAttribute('aria-label','Feito: '+t.text);
+  const o=el('button',{className:'open',onclick(){openForm(t)}},el('span',{className:'ico',textContent:t.icon}),
+   el('span',{className:'txt'},el('span',{className:'title',textContent:t.text}),el('small',{textContent:t.time||'Qualquer hora'})));
+  o.setAttribute('aria-label','Mudar: '+t.text+', '+(t.time||'qualquer hora'));
+  return el('li',{className:'item'+(t.done[key]?' done':'')},o,c)}));
+ if(!items.length)$('list').append(el('li',{className:'empty'},'Este dia está livre. Toque em uma ideia para começar:',
+  el('div',{className:'ideas'},...IDEAS.map(([icon,text,time])=>el('button',{textContent:icon+' '+text,onclick(){openForm(null,{icon,text,time})}})))));
+ $('fill').parentNode.hidden=!items.length;
+ $('fill').style.width=items.length?n/items.length*100+'%':'0';
+ $('count').textContent=items.length?n+' de '+items.length+(items.length>1?' tarefas feitas':' tarefa feita'):'';
+ const all=items.length&&n===items.length;
+ $('say').textContent=!items.length?'Oi, eu sou a Amora! Vamos planejar seu dia?':all?'Tudo pronto! Que orgulho de você!':n?'Muito bem! Um passinho de cada vez.':'Estou aqui torcendo por você!';
+ $('mouth').setAttribute('d',all?'M104 134q16 4 32 0-3 20-16 20t-16-20':'M106 135q7 9 14 0 7 9 14 0');
+ $('mouth').setAttribute('fill',all?'#e2679c':'none');
+}
+function picks(){
+ const mk=(on,txt,label,fn)=>{const b=el('button',{textContent:txt,onclick(){fn();[...b.parentNode.children].forEach((x,i)=>x.setAttribute('aria-pressed',b.parentNode.id==='icons'?x===b:form.days.includes((i+1)%7)))}});b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',label);return b};
+ $('icons').replaceChildren(...Object.keys(NAMES).map(i=>mk(form.icon===i,i,NAMES[i],()=>form.icon=i)));
+ $('wdays').replaceChildren(...[1,2,3,4,5,6,0].map(d=>mk(form.days.includes(d),SHORT[d],LONG[d],()=>{form.days=form.days.includes(d)?form.days.filter(x=>x!==d):[...form.days,d]})));
+}
+function openForm(t,idea={}){
+ edit=t;const s=t||idea;form={icon:s.icon||'🌷',days:t?[...t.days]:[sel.getDay()]};
+ $('dt').textContent=t?'Mudar tarefa':'Nova tarefa';$('name').value=s.text||'';$('time').value=s.time||'';
+ $('err').textContent=$('err2').textContent='';$('del').hidden=!t;picks();$('dlg').showModal();$('name').focus();
+}
+function submit(){
+ const text=$('name').value.trim();
+ $('err').textContent=text?'':'Escreva o que você vai fazer.';$('err2').textContent=form.days.length?'':'Escolha pelo menos um dia.';
+ if(!text)return $('name').focus();if(!form.days.length)return;
+ const v={text,time:$('time').value,icon:form.icon,days:form.days};
+ if(edit)Object.assign(edit,v);else tasks.push({...v,done:{}});
+ save();$('dlg').close();render();ding([587,784]);
+}
+$('add').onclick=()=>openForm(null);$('save').onclick=submit;$('cancel').onclick=()=>$('dlg').close();
+$('name').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();submit()}};
+$('del').onclick=()=>{gone=edit;tasks=tasks.filter(t=>t!==edit);save();$('dlg').close();render();$('toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('toast').hidden=true,7000)};
+$('undo').onclick=()=>{if(gone)tasks.push(gone);gone=null;save();$('toast').hidden=true;render()};
+render();
+</script>
+</body>
+</html>
